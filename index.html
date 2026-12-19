@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P2SP 14 — SMP Negeri 14 Borong</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-grid">
+      <aside class="auth-brand">
+        <div class="brand-chip">P2SP 14 • 2026</div>
+        <h1>SMP Negeri 14 Borong</h1>
+        <p class="brand-sub">
+          Sistem Manajemen Revitalisasi, Anggaran, Dokumentasi Lapangan, dan Pelaporan Proyek.
+        </p>
+        <ul class="brand-points">
+          <li>Pemantauan anggaran &amp; sisa dana real-time</li>
+          <li>Pencatatan pengeluaran material &amp; upah</li>
+          <li>Galeri dokumentasi foto proyek</li>
+          <li>Cetak laporan PDF &amp; ekspor CSV</li>
+        </ul>
+        <div class="brand-meta">
+          <span>Kabupaten Manggarai Timur</span>
+          <span id="conn-status" class="conn-pill">Memeriksa koneksi...</span>
+        </div>
+      </aside>
+
+      <main class="auth-card">
+        <div class="auth-head">
+          <h2 id="auth-title">Masuk ke Sistem</h2>
+          <p id="auth-subtitle" class="muted">Gunakan akun terdaftar untuk mengelola data proyek.</p>
+        </div>
+
+        <form id="auth-form" class="stack" novalidate>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="auth-email" required autocomplete="email" placeholder="nama@sekolah.sch.id" />
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <div class="password-wrap">
+              <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" />
+              <button type="button" id="toggle-password" class="btn-mini">Lihat</button>
+            </div>
+          </label>
+
+          <button type="submit" id="auth-submit" class="btn primary">Masuk</button>
+        </form>
+
+        <div class="auth-actions">
+          <button type="button" id="toggle-auth-mode" class="btn ghost">Belum punya akun? Daftar</button>
+        </div>
+
+        <div id="auth-msg" class="msg hidden" role="alert"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <header class="topbar no-print">
+      <div class="brand-inline">
+        <strong>P2SP 14</strong>
+        <span id="user-badge" class="badge"></span>
+      </div>
+      <div class="row">
+        <select id="project-select" aria-label="Pilih Proyek"></select>
+        <button type="button" id="btn-logout" class="btn ghost">Keluar</button>
+      </div>
+    </header>
+
+    <nav class="tabs no-print">
+      <button class="tab active" data-tab="ringkasan">Ringkasan</button>
+      <button class="tab" data-tab="proyek">Proyek</button>
+      <button class="tab" data-tab="pengeluaran">Pengeluaran</button>
+      <button class="tab" data-tab="dokumentasi">Dokumentasi</button>
+      <button class="tab" data-tab="laporan">Laporan</button>
+    </nav>
+
+    <main class="container">
+      <section id="tab-ringkasan" class="tab-panel">
+        <div class="grid-3">
+          <div class="card"><div class="muted">Anggaran Proyek</div><div id="stat-budget" class="stat">Rp 0</div></div>
+          <div class="card"><div class="muted">Total Pengeluaran</div><div id="stat-expense" class="stat">Rp 0</div></div>
+          <div class="card"><div class="muted">Sisa Anggaran</div><div id="stat-remain" class="stat">Rp 0</div></div>
+        </div>
+        <div class="card">
+          <h3>Status Sinkronisasi</h3>
+          <p id="sync-status" class="muted">Menghubungkan ke Supabase Realtime...</p>
+        </div>
+      </section>
+
+      <section id="tab-proyek" class="tab-panel hidden">
+        <div class="card">
+          <h3>Tambah Proyek Baru</h3>
+          <form id="project-form" class="grid-2">
+            <input type="text" id="proj-code" placeholder="Kode (mis. P2SP-14-2026)" required />
+            <input type="text" id="proj-name" placeholder="Nama Proyek" required />
+            <input type="number" id="proj-budget" placeholder="Anggaran (Rp)" min="0" step="1000" required />
+            <select id="proj-status">
+              <option value="Perencanaan">Perencanaan</option>
+              <option value="Berjalan" selected>Berjalan</option>
+              <option value="Tertunda">Tertunda</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+            <button type="submit" class="btn primary span-2">Simpan Proyek</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-pengeluaran" class="tab-panel hidden">
+        <div class="card">
+          <h3>Catat Pengeluaran</h3>
+          <form id="expense-form" class="grid-2">
+            <input type="date" id="exp-date" required />
+            <input type="text" id="exp-category" placeholder="Kategori (Material / Upah)" required />
+            <input type="text" id="exp-desc" placeholder="Uraian pengeluaran" class="span-2" required />
+            <input type="number" id="exp-amount" placeholder="Nominal (Rp)" min="0" step="100" required />
+            <button type="submit" class="btn primary">Simpan</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Daftar Pengeluaran</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Kategori</th><th>Uraian</th><th>Nominal</th></tr></thead>
+              <tbody id="expense-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-dokumentasi" class="tab-panel hidden">
+        <div class="card">
+          <h3>Unggah Foto Dokumentasi</h3>
+          <form id="doc-form" class="stack">
+            <input type="text" id="doc-title" placeholder="Judul dokumentasi" required />
+            <input type="file" id="doc-file" accept="image/*" capture="environment" required />
+            <button type="submit" class="btn primary">Unggah Foto</button>
+          </form>
+        </div>
+        <div id="doc-gallery" class="grid-3"></div>
+      </section>
+
+      <section id="tab-laporan" class="tab-panel hidden">
+        <div class="card">
+          <div id="kop-surat" class="kop"></div>
+          <div class="row no-print">
+            <button type="button" id="btn-print" class="btn primary">Cetak / Simpan PDF</button>
+            <button type="button" id="btn-export-csv" class="btn ghost">Ekspor CSV</button>
+          </div>
+          <div id="report-summary" class="stack"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
