@@ -6,17 +6,8 @@ export const SUPABASE_CONFIG = {
 
 export const APP_IDENTITY = {
   appName: 'P2SP 14',
-  subtitle: 'Revitalisasi Pembangunan SMP Negeri 14 Borong Tahun 2026',
   agencyLine1: 'PEMERINTAH KABUPATEN MANGGARAI TIMUR',
-  agencyLine2: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
-  agencyLine3: 'UPTD SMP NEGERI 14 BORONG',
-  agencyAddress: "Alamat: Wakos, Desa Poco Ri'i, Kecamatan Borong",
-  signLeftRole: 'Penanggung Jawab',
-  signLeftTitle: 'Kepala SMP Negeri 14 Borong',
-  signLeftName: 'Wilibrodus Abraham, S.Pd',
-  signLeftNip: 'NIP: 197903312012121002',
-  signRightRole: 'Sekretaris P2SP',
-  signRightTitle: '',
-  signRightName: 'Vinsensius Durman',
-  signRightNip: 'NIP: 199204292025211119',
+  agencyLine2: 'DINAS PENDIDIKAN, PEMUDA DAN OLAHRAGA',
+  agencyLine3: 'SMP NEGERI 14 BORONG',
+  agencyAddress: 'Borong, Kabupaten Manggarai Timur, Nusa Tenggara Timur',
 };
